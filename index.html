@@ -1,0 +1,2452 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sistema de Gestão de Vendas - Loja de Informática</title>
+    
+    <!-- Meta Tags para SEO e Compartilhamento -->
+    <meta name="description" content="Sistema completo de gestão de vendas para loja de informática com controle de estoque, cadastro de produtos e relatórios"/>
+    <meta property="og:title" content="Sistema de Gestão de Vendas - Loja de Informática"/>
+    <meta property="og:description" content="Sistema completo de gestão de vendas para loja de informática com controle de estoque, cadastro de produtos e relatórios"/>
+    <meta property="og:url" content="https://www.onspace.ai"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:site_name" content="OnSpace.AI"/>
+    <meta property="og:image" content="https://cdn-ai.onspace.ai/onspace/project/screenshot/pre-site/9b100a.jpg"/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" content="Sistema de Gestão de Vendas - Loja de Informática"/>
+    <meta name="twitter:description" content="Sistema completo de gestão de vendas para loja de informática com controle de estoque, cadastro de produtos e relatórios"/>
+    <meta name="twitter:image" content="https://cdn-ai.onspace.ai/onspace/project/screenshot/pre-site/9b100a.jpg"/>
+    <meta name="twitter:url" content="https://www.onspace.ai"/>
+    
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    
+    <style>
+        /* Configurações customizadas para impressão */
+        @media print {
+            body * { visibility: hidden; }
+            .print-area, .print-area * { visibility: visible; }
+            .print-area { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+        }
+        
+        /* Animações suaves */
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Estilo para tabelas responsivas */
+        .table-scroll { overflow-x: auto; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header com navegação -->
+    <nav class="bg-blue-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-desktop text-2xl mr-3"></i>
+                    <h1 class="text-xl font-bold">TechStore Manager</h1>
+                </div>
+                <div id="user-info" class="flex items-center space-x-4">
+                    <span id="current-user" class="text-sm">Usuário: Admin</span>
+                    <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm transition-colors">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Sair
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 to-blue-700">
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+            <div class="text-center mb-8">
+                <i class="fas fa-desktop text-6xl text-blue-900 mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-800">TechStore Manager</h2>
+                <p class="text-gray-600">Sistema de Gestão de Vendas</p>
+            </div>
+            
+            <form onsubmit="handleLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Usuário:</label>
+                    <select id="login-user" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required="">
+                        <option value="">Selecione o usuário</option>
+                        <option value="admin">Admin (Administrador)</option>
+                        <option value="gerente">Gerente</option>
+                        <option value="vendedor">Vendedor</option>
+                    </select>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Senha:</label>
+                    <input type="password" id="login-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded-md transition-colors">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Entrar
+                </button>
+            </form>
+            
+            <div class="mt-4 p-3 bg-gray-50 rounded text-sm">
+                <strong>Usuários de teste:</strong><br/>
+                Admin: admin/123<br/>
+                Gerente: gerente/123<br/>
+                Vendedor: vendedor/123
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="hidden">
+        <!-- Sidebar Navigation -->
+        <div class="flex">
+            <div class="bg-gray-800 text-white w-64 min-h-screen p-4">
+                <div class="space-y-2">
+                    <button onclick="showSection(&#39;dashboard&#39;)" class="nav-btn w-full text-left px-4 py-2 rounded hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-tachometer-alt mr-3"></i> Dashboard
+                    </button>
+                    <button onclick="showSection(&#39;produtos&#39;)" class="nav-btn w-full text-left px-4 py-2 rounded hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-box mr-3"></i> Produtos
+                    </button>
+                    <button onclick="showSection(&#39;estoque&#39;)" class="nav-btn w-full text-left px-4 py-2 rounded hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-warehouse mr-3"></i> Estoque
+                    </button>
+                    <button onclick="showSection(&#39;clientes&#39;)" class="nav-btn w-full text-left px-4 py-2 rounded hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-users mr-3"></i> Clientes
+                    </button>
+                    <button onclick="showSection(&#39;vendas&#39;)" class="nav-btn w-full text-left px-4 py-2 rounded hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-shopping-cart mr-3"></i> Vendas
+                    </button>
+                    <button onclick="showSection(&#39;relatorios&#39;)" class="nav-btn w-full text-left px-4 py-2 rounded hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-chart-bar mr-3"></i> Relatórios
+                    </button>
+                    <div id="admin-only">
+                        <button onclick="showSection(&#39;usuarios&#39;)" class="nav-btn w-full text-left px-4 py-2 rounded hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-user-cog mr-3"></i> Usuários
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="flex-1 p-6">
+                
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="section">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">Dashboard</h2>
+                        <p class="text-gray-600">Visão geral do sistema</p>
+                    </div>
+                    
+                    <!-- Cards de estatísticas -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                                    <i class="fas fa-box text-2xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600 text-sm">Total Produtos</p>
+                                    <p id="total-produtos" class="text-2xl font-bold text-gray-800">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                                    <i class="fas fa-users text-2xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600 text-sm">Total Clientes</p>
+                                    <p id="total-clientes" class="text-2xl font-bold text-gray-800">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+                                    <i class="fas fa-shopping-cart text-2xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600 text-sm">Vendas Hoje</p>
+                                    <p id="vendas-hoje" class="text-2xl font-bold text-gray-800">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-full bg-red-100 text-red-600 mr-4">
+                                    <i class="fas fa-exclamation-triangle text-2xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600 text-sm">Estoque Baixo</p>
+                                    <p id="estoque-baixo" class="text-2xl font-bold text-gray-800">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Alertas de estoque baixo -->
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-bold mb-4 text-gray-800">
+                            <i class="fas fa-exclamation-circle text-red-600 mr-2"></i>Alertas de Estoque
+                        </h3>
+                        <div id="alertas-estoque" class="space-y-2">
+                            <!-- Alertas serão inseridos dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção de Produtos -->
+                <div id="produtos-section" class="section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Gestão de Produtos</h2>
+                            <p class="text-gray-600">Cadastre e gerencie produtos da loja</p>
+                        </div>
+                        <button onclick="showProductModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Novo Produto
+                        </button>
+                    </div>
+                    
+                    <!-- Filtros -->
+                    <div class="bg-white p-4 rounded-lg shadow-md mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Buscar por nome:</label>
+                                <input type="text" id="filter-produto-nome" placeholder="Nome do produto..." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Categoria:</label>
+                                <select id="filter-produto-categoria" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Todas as categorias</option>
+                                    <option value="Hardware">Hardware</option>
+                                    <option value="Software">Software</option>
+                                    <option value="Acessórios">Acessórios</option>
+                                    <option value="Redes">Redes</option>
+                                    <option value="Periféricos">Periféricos</option>
+                                    <option value="Consumíveis">Consumíveis</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="filterProducts()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors">
+                                    <i class="fas fa-search mr-2"></i>Filtrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tabela de produtos -->
+                    <div class="bg-white rounded-lg shadow-md">
+                        <div class="table-scroll">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Categoria</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Preço Venda</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estoque</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="produtos-table" class="divide-y divide-gray-200">
+                                    <!-- Produtos serão inseridos dinamicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção de Estoque -->
+                <div id="estoque-section" class="section hidden">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">Gestão de Estoque</h2>
+                        <p class="text-gray-600">Controle entradas e saídas de produtos</p>
+                    </div>
+                    
+                    <!-- Tabs para Entrada/Saída -->
+                    <div class="mb-6">
+                        <div class="border-b border-gray-200">
+                            <nav class="-mb-px flex space-x-8">
+                                <button onclick="showEstoqueTab(&#39;entrada&#39;)" id="tab-entrada" class="estoque-tab py-2 px-1 border-b-2 font-medium text-sm border-blue-500 text-blue-600">
+                                    <i class="fas fa-plus-circle mr-2"></i>Entrada de Estoque
+                                </button>
+                                <button onclick="showEstoqueTab(&#39;saida&#39;)" id="tab-saida" class="estoque-tab py-2 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700">
+                                    <i class="fas fa-minus-circle mr-2"></i>Saída de Estoque
+                                </button>
+                                <button onclick="showEstoqueTab(&#39;consulta&#39;)" id="tab-consulta" class="estoque-tab py-2 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700">
+                                    <i class="fas fa-search mr-2"></i>Consultar Estoque
+                                </button>
+                            </nav>
+                        </div>
+                    </div>
+                    
+                    <!-- Entrada de Estoque -->
+                    <div id="entrada-estoque" class="estoque-content bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-bold mb-4">Entrada de Produtos</h3>
+                        <form onsubmit="adicionarEstoque(event)">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Produto:</label>
+                                    <select id="entrada-produto" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required="">
+                                        <option value="">Selecione o produto</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Quantidade:</label>
+                                    <input type="number" id="entrada-quantidade" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Data:</label>
+                                    <input type="date" id="entrada-data" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Observações:</label>
+                                    <input type="text" id="entrada-obs" placeholder="Opcional..." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md transition-colors">
+                                    <i class="fas fa-plus mr-2"></i>Adicionar ao Estoque
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Saída de Estoque -->
+                    <div id="saida-estoque" class="estoque-content bg-white p-6 rounded-lg shadow-md hidden">
+                        <h3 class="text-xl font-bold mb-4">Saída de Produtos</h3>
+                        <form onsubmit="removerEstoque(event)">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Produto:</label>
+                                    <select id="saida-produto" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required="">
+                                        <option value="">Selecione o produto</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Quantidade:</label>
+                                    <input type="number" id="saida-quantidade" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Motivo:</label>
+                                    <select id="saida-motivo" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required="">
+                                        <option value="">Selecione o motivo</option>
+                                        <option value="venda">Venda</option>
+                                        <option value="perda">Perda/Avaria</option>
+                                        <option value="devolucao">Devolução</option>
+                                        <option value="outros">Outros</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Data:</label>
+                                    <input type="date" id="saida-data" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium mb-1">Observações:</label>
+                                    <input type="text" id="saida-obs" placeholder="Opcional..." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-md transition-colors">
+                                    <i class="fas fa-minus mr-2"></i>Remover do Estoque
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Consulta de Estoque -->
+                    <div id="consulta-estoque" class="estoque-content bg-white p-6 rounded-lg shadow-md hidden">
+                        <h3 class="text-xl font-bold mb-4">Consultar Estoque</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Buscar por produto:</label>
+                                <input type="text" id="consulta-produto" placeholder="Nome do produto..." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Categoria:</label>
+                                <select id="consulta-categoria" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Todas as categorias</option>
+                                    <option value="Hardware">Hardware</option>
+                                    <option value="Software">Software</option>
+                                    <option value="Acessórios">Acessórios</option>
+                                    <option value="Redes">Redes</option>
+                                    <option value="Periféricos">Periféricos</option>
+                                    <option value="Consumíveis">Consumíveis</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="consultarEstoque()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors">
+                                    <i class="fas fa-search mr-2"></i>Consultar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Resultados da consulta -->
+                        <div id="resultado-consulta" class="mt-6">
+                            <!-- Resultados serão inseridos dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção de Clientes -->
+                <div id="clientes-section" class="section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Gestão de Clientes</h2>
+                            <p class="text-gray-600">Cadastre e gerencie clientes</p>
+                        </div>
+                        <button onclick="showClientModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Novo Cliente
+                        </button>
+                    </div>
+                    
+                    <!-- Busca de clientes -->
+                    <div class="bg-white p-4 rounded-lg shadow-md mb-6">
+                        <div class="flex gap-4">
+                            <div class="flex-1">
+                                <input type="text" id="busca-cliente" placeholder="Buscar por nome, telefone ou email..." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                            </div>
+                            <button onclick="buscarClientes()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors">
+                                <i class="fas fa-search mr-2"></i>Buscar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Tabela de clientes -->
+                    <div class="bg-white rounded-lg shadow-md">
+                        <div class="table-scroll">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Telefone</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clientes-table" class="divide-y divide-gray-200">
+                                    <!-- Clientes serão inseridos dinamicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção de Vendas -->
+                <div id="vendas-section" class="section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Gestão de Vendas</h2>
+                            <p class="text-gray-600">Registre e gerencie vendas</p>
+                        </div>
+                        <button onclick="showVendaModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Nova Venda
+                        </button>
+                    </div>
+                    
+                    <!-- Filtros de vendas -->
+                    <div class="bg-white p-4 rounded-lg shadow-md mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Data Inicial:</label>
+                                <input type="date" id="filter-data-inicio" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Data Final:</label>
+                                <input type="date" id="filter-data-fim" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Cliente:</label>
+                                <select id="filter-cliente" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Todos os clientes</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button onclick="filtrarVendas()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition-colors">
+                                    <i class="fas fa-filter mr-2"></i>Filtrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tabela de vendas -->
+                    <div class="bg-white rounded-lg shadow-md">
+                        <div class="table-scroll">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Data</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Cliente</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Valor Total</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vendas-table" class="divide-y divide-gray-200">
+                                    <!-- Vendas serão inseridas dinamicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção de Relatórios -->
+                <div id="relatorios-section" class="section hidden">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">Relatórios</h2>
+                        <p class="text-gray-600">Visualize relatórios e análises</p>
+                    </div>
+                    
+                    <!-- Cards de relatórios -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                        <!-- Relatório de Vendas por Período -->
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-bold mb-4 text-gray-800">
+                                <i class="fas fa-chart-line text-blue-600 mr-2"></i>Vendas por Período
+                            </h3>
+                            <div class="space-y-3">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <input type="date" id="rel-vendas-inicio" class="px-3 py-2 border border-gray-300 rounded-md"/>
+                                    <input type="date" id="rel-vendas-fim" class="px-3 py-2 border border-gray-300 rounded-md"/>
+                                </div>
+                                <button onclick="gerarRelatorioVendas()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition-colors">
+                                    <i class="fas fa-chart-bar mr-2"></i>Gerar Relatório
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Produto Mais Vendido -->
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-bold mb-4 text-gray-800">
+                                <i class="fas fa-trophy text-yellow-600 mr-2"></i>Produtos Mais Vendidos
+                            </h3>
+                            <div class="space-y-3">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <input type="date" id="rel-produtos-inicio" class="px-3 py-2 border border-gray-300 rounded-md"/>
+                                    <input type="date" id="rel-produtos-fim" class="px-3 py-2 border border-gray-300 rounded-md"/>
+                                </div>
+                                <button onclick="gerarRelatorioProdutos()" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-2 rounded-md transition-colors">
+                                    <i class="fas fa-star mr-2"></i>Gerar Relatório
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Estoque Atual -->
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-bold mb-4 text-gray-800">
+                                <i class="fas fa-warehouse text-green-600 mr-2"></i>Relatório de Estoque
+                            </h3>
+                            <div class="space-y-3">
+                                <select id="rel-estoque-categoria" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                    <option value="">Todas as categorias</option>
+                                    <option value="Hardware">Hardware</option>
+                                    <option value="Software">Software</option>
+                                    <option value="Acessórios">Acessórios</option>
+                                    <option value="Redes">Redes</option>
+                                    <option value="Periféricos">Periféricos</option>
+                                    <option value="Consumíveis">Consumíveis</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                                <button onclick="gerarRelatorioEstoque()" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-md transition-colors">
+                                    <i class="fas fa-boxes mr-2"></i>Gerar Relatório
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Lucro Bruto -->
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-bold mb-4 text-gray-800">
+                                <i class="fas fa-dollar-sign text-purple-600 mr-2"></i>Relatório de Lucro
+                            </h3>
+                            <div class="space-y-3">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <input type="date" id="rel-lucro-inicio" class="px-3 py-2 border border-gray-300 rounded-md"/>
+                                    <input type="date" id="rel-lucro-fim" class="px-3 py-2 border border-gray-300 rounded-md"/>
+                                </div>
+                                <button onclick="gerarRelatorioLucro()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 rounded-md transition-colors">
+                                    <i class="fas fa-calculator mr-2"></i>Gerar Relatório
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Área de resultados dos relatórios -->
+                    <div id="resultado-relatorios" class="mt-8">
+                        <!-- Resultados serão inseridos dinamicamente -->
+                    </div>
+                </div>
+
+                <!-- Seção de Usuários (apenas admin) -->
+                <div id="usuarios-section" class="section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Gestão de Usuários</h2>
+                            <p class="text-gray-600">Gerencie usuários e permissões do sistema</p>
+                        </div>
+                        <button onclick="showUserModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Novo Usuário
+                        </button>
+                    </div>
+                    
+                    <!-- Tabela de usuários -->
+                    <div class="bg-white rounded-lg shadow-md">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Usuário</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nível</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usuarios-table" class="divide-y divide-gray-200">
+                                <!-- Usuários serão inseridos dinamicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modais -->
+    
+    <!-- Modal de Produto -->
+    <div id="product-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold" id="product-modal-title">Novo Produto</h3>
+                <button onclick="closeProductModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="saveProduct(event)">
+                <input type="hidden" id="product-id"/>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Nome *:</label>
+                        <input type="text" id="product-nome" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Categoria *:</label>
+                        <select id="product-categoria" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required="">
+                            <option value="">Selecione a categoria</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Software">Software</option>
+                            <option value="Acessórios">Acessórios</option>
+                            <option value="Redes">Redes</option>
+                            <option value="Periféricos">Periféricos</option>
+                            <option value="Consumíveis">Consumíveis</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-1">Descrição:</label>
+                        <textarea id="product-descricao" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Preço de Compra *:</label>
+                        <input type="number" step="0.01" min="0" id="product-preco-compra" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Preço de Venda *:</label>
+                        <input type="number" step="0.01" min="0" id="product-preco-venda" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Quantidade Inicial *:</label>
+                        <input type="number" min="0" id="product-quantidade" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Quantidade Mínima *:</label>
+                        <input type="number" min="0" id="product-quantidade-minima" value="5" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-1">Fornecedor:</label>
+                        <input type="text" id="product-fornecedor" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 text-gray-600 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-save mr-2"></i>Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Cliente -->
+    <div id="client-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold" id="client-modal-title">Novo Cliente</h3>
+                <button onclick="closeClientModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="saveClient(event)">
+                <input type="hidden" id="client-id"/>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Nome *:</label>
+                        <input type="text" id="client-nome" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Telefone *:</label>
+                        <input type="tel" id="client-telefone" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-1">Email:</label>
+                        <input type="email" id="client-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-1">Endereço:</label>
+                        <textarea id="client-endereco" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeClientModal()" class="px-4 py-2 text-gray-600 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-save mr-2"></i>Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Venda -->
+    <div id="venda-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-4xl max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Nova Venda</h3>
+                <button onclick="closeVendaModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="saveVenda(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Cliente *:</label>
+                        <select id="venda-cliente" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required="">
+                            <option value="">Selecione o cliente</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Data *:</label>
+                        <input type="date" id="venda-data" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                    </div>
+                </div>
+                
+                <!-- Produtos da venda -->
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-lg font-semibold">Produtos</h4>
+                        <button type="button" onclick="adicionarProdutoVenda()" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm transition-colors">
+                            <i class="fas fa-plus mr-1"></i>Adicionar Produto
+                        </button>
+                    </div>
+                    
+                    <div id="produtos-venda" class="space-y-3">
+                        <!-- Produtos da venda serão inseridos dinamicamente -->
+                    </div>
+                </div>
+                
+                <!-- Total da venda -->
+                <div class="bg-gray-50 p-4 rounded-md mb-6">
+                    <div class="text-right">
+                        <span class="text-2xl font-bold text-gray-800">Total: R$ <span id="venda-total">0,00</span></span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="closeVendaModal()" class="px-4 py-2 text-gray-600 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-save mr-2"></i>Finalizar Venda
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Usuário -->
+    <div id="user-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold" id="user-modal-title">Novo Usuário</h3>
+                <button onclick="closeUserModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form onsubmit="saveUser(event)">
+                <input type="hidden" id="user-edit-id"/>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Nome *:</label>
+                        <input type="text" id="user-nome" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Usuário *:</label>
+                        <input type="text" id="user-usuario" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Senha *:</label>
+                        <input type="password" id="user-senha" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required=""/>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Nível *:</label>
+                        <select id="user-nivel" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required="">
+                            <option value="">Selecione o nível</option>
+                            <option value="admin">Administrador</option>
+                            <option value="gerente">Gerente</option>
+                            <option value="vendedor">Vendedor</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Status *:</label>
+                        <select id="user-status" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required="">
+                            <option value="ativo">Ativo</option>
+                            <option value="inativo">Inativo</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeUserModal()" class="px-4 py-2 text-gray-600 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-save mr-2"></i>Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Visualização de Venda -->
+    <div id="view-venda-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-3xl max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Detalhes da Venda</h3>
+                <div class="flex space-x-2">
+                    <button onclick="imprimirCupom()" class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded text-sm transition-colors">
+                        <i class="fas fa-print mr-1"></i>Imprimir
+                    </button>
+                    <button onclick="closeViewVendaModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="cupom-fiscal" class="print-area">
+                <!-- Conteúdo do cupom será inserido dinamicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Sistema de Gestão de Vendas para Loja de Informática
+         * Implementação completa em JavaScript vanilla com LocalStorage
+         */
+
+        // Estruturas de dados globais
+        let currentUser = null;
+        let currentSection = 'dashboard';
+        let vendaAtual = { produtos: [], total: 0 };
+
+        // Dados padrão do sistema
+        const usuariosPadrao = [
+            { id: 1, nome: 'Administrador', usuario: 'admin', senha: '123', nivel: 'admin', status: 'ativo' },
+            { id: 2, nome: 'Gerente Sistema', usuario: 'gerente', senha: '123', nivel: 'gerente', status: 'ativo' },
+            { id: 3, nome: 'Vendedor 1', usuario: 'vendedor', senha: '123', nivel: 'vendedor', status: 'ativo' }
+        ];
+
+        /**
+         * Inicialização do sistema
+         */
+        function init() {
+            // Inicializar dados se não existirem
+            if (!localStorage.getItem('usuarios')) {
+                localStorage.setItem('usuarios', JSON.stringify(usuariosPadrao));
+            }
+            if (!localStorage.getItem('produtos')) {
+                localStorage.setItem('produtos', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('clientes')) {
+                localStorage.setItem('clientes', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('vendas')) {
+                localStorage.setItem('vendas', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('movimentacoes_estoque')) {
+                localStorage.setItem('movimentacoes_estoque', JSON.stringify([]));
+            }
+
+            // Definir data atual nos campos de data
+            const hoje = new Date().toISOString().split('T')[0];
+            const camposData = document.querySelectorAll('input[type="date"]');
+            camposData.forEach(campo => {
+                if (campo.id.includes('data') || campo.id.includes('entrada') || campo.id.includes('saida')) {
+                    campo.value = hoje;
+                }
+            });
+
+            // Mostrar tela de login
+            showLoginScreen();
+        }
+
+        /**
+         * Gestão de autenticação
+         */
+        function showLoginScreen() {
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('hidden');
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const usuario = document.getElementById('login-user').value;
+            const senha = document.getElementById('login-password').value;
+
+            const usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]');
+            const user = usuarios.find(u => u.usuario === usuario && u.senha === senha && u.status === 'ativo');
+
+            if (user) {
+                currentUser = user;
+                document.getElementById('current-user').textContent = `Usuário: ${user.nome}`;
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                
+                // Configurar permissões baseadas no nível do usuário
+                setupUserPermissions();
+                
+                // Carregar dashboard
+                showSection('dashboard');
+                updateDashboard();
+            } else {
+                alert('Usuário ou senha inválidos!');
+            }
+        }
+
+        function logout() {
+            if (confirm('Deseja realmente sair do sistema?')) {
+                currentUser = null;
+                showLoginScreen();
+            }
+        }
+
+        function setupUserPermissions() {
+            const adminOnly = document.getElementById('admin-only');
+            if (currentUser.nivel !== 'admin') {
+                adminOnly.style.display = 'none';
+            } else {
+                adminOnly.style.display = 'block';
+            }
+        }
+
+        /**
+         * Navegação entre seções
+         */
+        function showSection(sectionName) {
+            // Esconder todas as seções
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // Remover classe ativa de todos os botões de navegação
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-gray-700');
+            });
+
+            // Mostrar seção selecionada
+            document.getElementById(sectionName + '-section').classList.remove('hidden');
+            
+            // Adicionar classe ativa ao botão correspondente
+            event.target.classList.add('bg-gray-700');
+
+            currentSection = sectionName;
+
+            // Carregar dados específicos da seção
+            switch(sectionName) {
+                case 'dashboard':
+                    updateDashboard();
+                    break;
+                case 'produtos':
+                    loadProdutos();
+                    break;
+                case 'clientes':
+                    loadClientes();
+                    break;
+                case 'vendas':
+                    loadVendas();
+                    loadClientesSelect();
+                    break;
+                case 'usuarios':
+                    if (currentUser.nivel === 'admin') {
+                        loadUsuarios();
+                    }
+                    break;
+                case 'estoque':
+                    loadProdutosSelect();
+                    showEstoqueTab('entrada');
+                    break;
+            }
+        }
+
+        /**
+         * Dashboard - Atualização de estatísticas
+         */
+        function updateDashboard() {
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            const clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+            const vendas = JSON.parse(localStorage.getItem('vendas') || '[]');
+
+            // Calcular estatísticas
+            document.getElementById('total-produtos').textContent = produtos.length;
+            document.getElementById('total-clientes').textContent = clientes.length;
+
+            // Vendas de hoje
+            const hoje = new Date().toISOString().split('T')[0];
+            const vendasHoje = vendas.filter(v => v.data === hoje);
+            document.getElementById('vendas-hoje').textContent = vendasHoje.length;
+
+            // Produtos com estoque baixo
+            const produtosEstoqueBaixo = produtos.filter(p => p.quantidade <= p.quantidadeMinima);
+            document.getElementById('estoque-baixo').textContent = produtosEstoqueBaixo.length;
+
+            // Mostrar alertas de estoque
+            const alertasContainer = document.getElementById('alertas-estoque');
+            if (produtosEstoqueBaixo.length === 0) {
+                alertasContainer.innerHTML = '<p class="text-green-600 text-center py-4"><i class="fas fa-check-circle mr-2"></i>Não há produtos com estoque baixo.</p>';
+            } else {
+                alertasContainer.innerHTML = produtosEstoqueBaixo.map(produto => `
+                    <div class="flex items-center justify-between p-3 bg-red-50 border border-red-200 rounded">
+                        <div>
+                            <span class="font-medium text-red-800">${produto.nome}</span>
+                            <span class="text-red-600 text-sm ml-2">Estoque: ${produto.quantidade} (Mín: ${produto.quantidadeMinima})</span>
+                        </div>
+                        <span class="text-red-600 font-bold">${produto.categoria}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        /**
+         * Gestão de Produtos
+         */
+        function loadProdutos() {
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            const tbody = document.getElementById('produtos-table');
+            
+            tbody.innerHTML = produtos.map(produto => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm">${produto.id}</td>
+                    <td class="px-4 py-3 text-sm font-medium">${produto.nome}</td>
+                    <td class="px-4 py-3 text-sm">${produto.categoria}</td>
+                    <td class="px-4 py-3 text-sm">R$ ${parseFloat(produto.precoVenda).toFixed(2)}</td>
+                    <td class="px-4 py-3 text-sm ${produto.quantidade <= produto.quantidadeMinima ? 'text-red-600 font-bold' : ''}">${produto.quantidade}</td>
+                    <td class="px-4 py-3 text-sm">
+                        <button onclick="editProduct(${produto.id})" class="text-blue-600 hover:text-blue-800 mr-2" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteProduct(${produto.id})" class="text-red-600 hover:text-red-800" title="Excluir">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showProductModal(productId = null) {
+            const modal = document.getElementById('product-modal');
+            const title = document.getElementById('product-modal-title');
+            
+            // Limpar formulário
+            document.getElementById('product-id').value = '';
+            document.getElementById('product-nome').value = '';
+            document.getElementById('product-categoria').value = '';
+            document.getElementById('product-descricao').value = '';
+            document.getElementById('product-preco-compra').value = '';
+            document.getElementById('product-preco-venda').value = '';
+            document.getElementById('product-quantidade').value = '';
+            document.getElementById('product-quantidade-minima').value = '5';
+            document.getElementById('product-fornecedor').value = '';
+
+            if (productId) {
+                title.textContent = 'Editar Produto';
+                const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+                const produto = produtos.find(p => p.id === productId);
+                
+                if (produto) {
+                    document.getElementById('product-id').value = produto.id;
+                    document.getElementById('product-nome').value = produto.nome;
+                    document.getElementById('product-categoria').value = produto.categoria;
+                    document.getElementById('product-descricao').value = produto.descricao || '';
+                    document.getElementById('product-preco-compra').value = produto.precoCompra;
+                    document.getElementById('product-preco-venda').value = produto.precoVenda;
+                    document.getElementById('product-quantidade').value = produto.quantidade;
+                    document.getElementById('product-quantidade-minima').value = produto.quantidadeMinima;
+                    document.getElementById('product-fornecedor').value = produto.fornecedor || '';
+                }
+            } else {
+                title.textContent = 'Novo Produto';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+        }
+
+        function saveProduct(event) {
+            event.preventDefault();
+            
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            const id = document.getElementById('product-id').value;
+            
+            const produto = {
+                id: id ? parseInt(id) : Date.now(),
+                nome: document.getElementById('product-nome').value,
+                categoria: document.getElementById('product-categoria').value,
+                descricao: document.getElementById('product-descricao').value,
+                precoCompra: parseFloat(document.getElementById('product-preco-compra').value),
+                precoVenda: parseFloat(document.getElementById('product-preco-venda').value),
+                quantidade: parseInt(document.getElementById('product-quantidade').value),
+                quantidadeMinima: parseInt(document.getElementById('product-quantidade-minima').value),
+                fornecedor: document.getElementById('product-fornecedor').value
+            };
+
+            // Validações
+            if (produto.precoVenda <= produto.precoCompra) {
+                alert('O preço de venda deve ser maior que o preço de compra!');
+                return;
+            }
+
+            if (id) {
+                // Editar produto existente
+                const index = produtos.findIndex(p => p.id === parseInt(id));
+                if (index !== -1) {
+                    // Manter a quantidade atual se estiver editando
+                    produto.quantidade = produtos[index].quantidade;
+                    produtos[index] = produto;
+                }
+            } else {
+                // Novo produto
+                produtos.push(produto);
+                
+                // Registrar movimentação inicial de estoque
+                registrarMovimentacaoEstoque(produto.id, produto.quantidade, 'entrada', 'estoque_inicial', 'Estoque inicial do produto');
+            }
+
+            localStorage.setItem('produtos', JSON.stringify(produtos));
+            closeProductModal();
+            loadProdutos();
+            updateDashboard();
+            
+            alert(id ? 'Produto editado com sucesso!' : 'Produto cadastrado com sucesso!');
+        }
+
+        function editProduct(id) {
+            showProductModal(id);
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Tem certeza que deseja excluir este produto?')) {
+                let produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+                produtos = produtos.filter(p => p.id !== id);
+                localStorage.setItem('produtos', JSON.stringify(produtos));
+                loadProdutos();
+                updateDashboard();
+                alert('Produto excluído com sucesso!');
+            }
+        }
+
+        function filterProducts() {
+            const nome = document.getElementById('filter-produto-nome').value.toLowerCase();
+            const categoria = document.getElementById('filter-produto-categoria').value;
+            
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            const produtosFiltrados = produtos.filter(produto => {
+                const matchNome = !nome || produto.nome.toLowerCase().includes(nome);
+                const matchCategoria = !categoria || produto.categoria === categoria;
+                return matchNome && matchCategoria;
+            });
+
+            const tbody = document.getElementById('produtos-table');
+            tbody.innerHTML = produtosFiltrados.map(produto => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm">${produto.id}</td>
+                    <td class="px-4 py-3 text-sm font-medium">${produto.nome}</td>
+                    <td class="px-4 py-3 text-sm">${produto.categoria}</td>
+                    <td class="px-4 py-3 text-sm">R$ ${parseFloat(produto.precoVenda).toFixed(2)}</td>
+                    <td class="px-4 py-3 text-sm ${produto.quantidade <= produto.quantidadeMinima ? 'text-red-600 font-bold' : ''}">${produto.quantidade}</td>
+                    <td class="px-4 py-3 text-sm">
+                        <button onclick="editProduct(${produto.id})" class="text-blue-600 hover:text-blue-800 mr-2" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteProduct(${produto.id})" class="text-red-600 hover:text-red-800" title="Excluir">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        /**
+         * Gestão de Estoque
+         */
+        function showEstoqueTab(tabName) {
+            // Esconder todas as abas
+            document.querySelectorAll('.estoque-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remover classe ativa de todas as abas
+            document.querySelectorAll('.estoque-tab').forEach(tab => {
+                tab.classList.remove('border-blue-500', 'text-blue-600');
+                tab.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Mostrar aba selecionada
+            document.getElementById(tabName + '-estoque').classList.remove('hidden');
+            
+            // Adicionar classe ativa à aba
+            document.getElementById('tab-' + tabName).classList.remove('border-transparent', 'text-gray-500');
+            document.getElementById('tab-' + tabName).classList.add('border-blue-500', 'text-blue-600');
+        }
+
+        function loadProdutosSelect() {
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            const selectEntrada = document.getElementById('entrada-produto');
+            const selectSaida = document.getElementById('saida-produto');
+
+            const options = produtos.map(produto => 
+                `<option value="${produto.id}">${produto.nome} (Estoque: ${produto.quantidade})</option>`
+            ).join('');
+
+            selectEntrada.innerHTML = '<option value="">Selecione o produto</option>' + options;
+            selectSaida.innerHTML = '<option value="">Selecione o produto</option>' + options;
+        }
+
+        function adicionarEstoque(event) {
+            event.preventDefault();
+            
+            const produtoId = parseInt(document.getElementById('entrada-produto').value);
+            const quantidade = parseInt(document.getElementById('entrada-quantidade').value);
+            const data = document.getElementById('entrada-data').value;
+            const obs = document.getElementById('entrada-obs').value;
+
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            const produto = produtos.find(p => p.id === produtoId);
+
+            if (!produto) {
+                alert('Produto não encontrado!');
+                return;
+            }
+
+            // Atualizar quantidade do produto
+            produto.quantidade += quantidade;
+            localStorage.setItem('produtos', JSON.stringify(produtos));
+
+            // Registrar movimentação
+            registrarMovimentacaoEstoque(produtoId, quantidade, 'entrada', 'compra', obs);
+
+            // Limpar formulário
+            document.getElementById('entrada-produto').value = '';
+            document.getElementById('entrada-quantidade').value = '';
+            document.getElementById('entrada-obs').value = '';
+
+            // Recarregar selects
+            loadProdutosSelect();
+            updateDashboard();
+
+            alert(`${quantidade} unidades adicionadas ao estoque de ${produto.nome}!`);
+        }
+
+        function removerEstoque(event) {
+            event.preventDefault();
+            
+            const produtoId = parseInt(document.getElementById('saida-produto').value);
+            const quantidade = parseInt(document.getElementById('saida-quantidade').value);
+            const motivo = document.getElementById('saida-motivo').value;
+            const data = document.getElementById('saida-data').value;
+            const obs = document.getElementById('saida-obs').value;
+
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            const produto = produtos.find(p => p.id === produtoId);
+
+            if (!produto) {
+                alert('Produto não encontrado!');
+                return;
+            }
+
+            if (produto.quantidade < quantidade) {
+                alert(`Estoque insuficiente! Disponível: ${produto.quantidade} unidades`);
+                return;
+            }
+
+            // Atualizar quantidade do produto
+            produto.quantidade -= quantidade;
+            localStorage.setItem('produtos', JSON.stringify(produtos));
+
+            // Registrar movimentação
+            registrarMovimentacaoEstoque(produtoId, quantidade, 'saida', motivo, obs);
+
+            // Limpar formulário
+            document.getElementById('saida-produto').value = '';
+            document.getElementById('saida-quantidade').value = '';
+            document.getElementById('saida-motivo').value = '';
+            document.getElementById('saida-obs').value = '';
+
+            // Recarregar selects
+            loadProdutosSelect();
+            updateDashboard();
+
+            alert(`${quantidade} unidades removidas do estoque de ${produto.nome}!`);
+        }
+
+        function registrarMovimentacaoEstoque(produtoId, quantidade, tipo, motivo, observacao) {
+            const movimentacoes = JSON.parse(localStorage.getItem('movimentacoes_estoque') || '[]');
+            
+            const movimentacao = {
+                id: Date.now(),
+                produtoId: produtoId,
+                quantidade: quantidade,
+                tipo: tipo, // 'entrada' ou 'saida'
+                motivo: motivo,
+                observacao: observacao,
+                data: new Date().toISOString().split('T')[0],
+                usuario: currentUser.nome,
+                timestamp: new Date().toISOString()
+            };
+
+            movimentacoes.push(movimentacao);
+            localStorage.setItem('movimentacoes_estoque', JSON.stringify(movimentacoes));
+        }
+
+        function consultarEstoque() {
+            const nomeProduto = document.getElementById('consulta-produto').value.toLowerCase();
+            const categoria = document.getElementById('consulta-categoria').value;
+
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            const produtosFiltrados = produtos.filter(produto => {
+                const matchNome = !nomeProduto || produto.nome.toLowerCase().includes(nomeProduto);
+                const matchCategoria = !categoria || produto.categoria === categoria;
+                return matchNome && matchCategoria;
+            });
+
+            const resultadoDiv = document.getElementById('resultado-consulta');
+            
+            if (produtosFiltrados.length === 0) {
+                resultadoDiv.innerHTML = '<p class="text-center text-gray-600 py-4">Nenhum produto encontrado.</p>';
+                return;
+            }
+
+            resultadoDiv.innerHTML = `
+                <div class="bg-white rounded-lg shadow-md">
+                    <div class="table-scroll">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Produto</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Categoria</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estoque Atual</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estoque Mínimo</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Valor Estoque</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                ${produtosFiltrados.map(produto => {
+                                    const status = produto.quantidade <= produto.quantidadeMinima ? 'Baixo' : 'Normal';
+                                    const statusClass = produto.quantidade <= produto.quantidadeMinima ? 'text-red-600' : 'text-green-600';
+                                    const valorEstoque = produto.quantidade * produto.precoCompra;
+                                    
+                                    return `
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-4 py-3 text-sm font-medium">${produto.nome}</td>
+                                            <td class="px-4 py-3 text-sm">${produto.categoria}</td>
+                                            <td class="px-4 py-3 text-sm font-bold">${produto.quantidade}</td>
+                                            <td class="px-4 py-3 text-sm">${produto.quantidadeMinima}</td>
+                                            <td class="px-4 py-3 text-sm font-bold ${statusClass}">${status}</td>
+                                            <td class="px-4 py-3 text-sm">R$ ${valorEstoque.toFixed(2)}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Gestão de Clientes
+         */
+        function loadClientes() {
+            const clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+            const tbody = document.getElementById('clientes-table');
+            
+            tbody.innerHTML = clientes.map(cliente => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm">${cliente.id}</td>
+                    <td class="px-4 py-3 text-sm font-medium">${cliente.nome}</td>
+                    <td class="px-4 py-3 text-sm">${cliente.telefone}</td>
+                    <td class="px-4 py-3 text-sm">${cliente.email || '-'}</td>
+                    <td class="px-4 py-3 text-sm">
+                        <button onclick="editClient(${cliente.id})" class="text-blue-600 hover:text-blue-800 mr-2" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteClient(${cliente.id})" class="text-red-600 hover:text-red-800" title="Excluir">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showClientModal(clientId = null) {
+            const modal = document.getElementById('client-modal');
+            const title = document.getElementById('client-modal-title');
+            
+            // Limpar formulário
+            document.getElementById('client-id').value = '';
+            document.getElementById('client-nome').value = '';
+            document.getElementById('client-telefone').value = '';
+            document.getElementById('client-email').value = '';
+            document.getElementById('client-endereco').value = '';
+
+            if (clientId) {
+                title.textContent = 'Editar Cliente';
+                const clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+                const cliente = clientes.find(c => c.id === clientId);
+                
+                if (cliente) {
+                    document.getElementById('client-id').value = cliente.id;
+                    document.getElementById('client-nome').value = cliente.nome;
+                    document.getElementById('client-telefone').value = cliente.telefone;
+                    document.getElementById('client-email').value = cliente.email || '';
+                    document.getElementById('client-endereco').value = cliente.endereco || '';
+                }
+            } else {
+                title.textContent = 'Novo Cliente';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeClientModal() {
+            document.getElementById('client-modal').classList.add('hidden');
+        }
+
+        function saveClient(event) {
+            event.preventDefault();
+            
+            const clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+            const id = document.getElementById('client-id').value;
+            
+            const cliente = {
+                id: id ? parseInt(id) : Date.now(),
+                nome: document.getElementById('client-nome').value,
+                telefone: document.getElementById('client-telefone').value,
+                email: document.getElementById('client-email').value,
+                endereco: document.getElementById('client-endereco').value
+            };
+
+            if (id) {
+                // Editar cliente existente
+                const index = clientes.findIndex(c => c.id === parseInt(id));
+                if (index !== -1) {
+                    clientes[index] = cliente;
+                }
+            } else {
+                // Novo cliente
+                clientes.push(cliente);
+            }
+
+            localStorage.setItem('clientes', JSON.stringify(clientes));
+            closeClientModal();
+            loadClientes();
+            updateDashboard();
+            
+            alert(id ? 'Cliente editado com sucesso!' : 'Cliente cadastrado com sucesso!');
+        }
+
+        function editClient(id) {
+            showClientModal(id);
+        }
+
+        function deleteClient(id) {
+            if (confirm('Tem certeza que deseja excluir este cliente?')) {
+                let clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+                clientes = clientes.filter(c => c.id !== id);
+                localStorage.setItem('clientes', JSON.stringify(clientes));
+                loadClientes();
+                updateDashboard();
+                alert('Cliente excluído com sucesso!');
+            }
+        }
+
+        function buscarClientes() {
+            const termo = document.getElementById('busca-cliente').value.toLowerCase();
+            
+            const clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+            const clientesFiltrados = clientes.filter(cliente => 
+                cliente.nome.toLowerCase().includes(termo) ||
+                cliente.telefone.includes(termo) ||
+                (cliente.email && cliente.email.toLowerCase().includes(termo))
+            );
+
+            const tbody = document.getElementById('clientes-table');
+            tbody.innerHTML = clientesFiltrados.map(cliente => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm">${cliente.id}</td>
+                    <td class="px-4 py-3 text-sm font-medium">${cliente.nome}</td>
+                    <td class="px-4 py-3 text-sm">${cliente.telefone}</td>
+                    <td class="px-4 py-3 text-sm">${cliente.email || '-'}</td>
+                    <td class="px-4 py-3 text-sm">
+                        <button onclick="editClient(${cliente.id})" class="text-blue-600 hover:text-blue-800 mr-2" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteClient(${cliente.id})" class="text-red-600 hover:text-red-800" title="Excluir">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        /**
+         * Gestão de Vendas
+         */
+        function loadVendas() {
+            const vendas = JSON.parse(localStorage.getItem('vendas') || '[]');
+            const clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+            
+            const tbody = document.getElementById('vendas-table');
+            
+            tbody.innerHTML = vendas.map(venda => {
+                const cliente = clientes.find(c => c.id === venda.clienteId);
+                const nomeCliente = cliente ? cliente.nome : 'Cliente não encontrado';
+                
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-sm">${venda.id}</td>
+                        <td class="px-4 py-3 text-sm">${new Date(venda.data).toLocaleDateString('pt-BR')}</td>
+                        <td class="px-4 py-3 text-sm">${nomeCliente}</td>
+                        <td class="px-4 py-3 text-sm font-bold text-green-600">R$ ${parseFloat(venda.valorTotal).toFixed(2)}</td>
+                        <td class="px-4 py-3 text-sm">
+                            <button onclick="viewVenda(${venda.id})" class="text-blue-600 hover:text-blue-800 mr-2" title="Visualizar">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button onclick="deleteVenda(${venda.id})" class="text-red-600 hover:text-red-800" title="Excluir">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function loadClientesSelect() {
+            const clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+            const selectVenda = document.getElementById('venda-cliente');
+            const selectFilter = document.getElementById('filter-cliente');
+
+            const options = clientes.map(cliente => 
+                `<option value="${cliente.id}">${cliente.nome}</option>`
+            ).join('');
+
+            selectVenda.innerHTML = '<option value="">Selecione o cliente</option>' + options;
+            selectFilter.innerHTML = '<option value="">Todos os clientes</option>' + options;
+        }
+
+        function showVendaModal() {
+            const modal = document.getElementById('venda-modal');
+            const hoje = new Date().toISOString().split('T')[0];
+            
+            // Limpar formulário
+            document.getElementById('venda-cliente').value = '';
+            document.getElementById('venda-data').value = hoje;
+            document.getElementById('produtos-venda').innerHTML = '';
+            document.getElementById('venda-total').textContent = '0,00';
+            
+            // Resetar venda atual
+            vendaAtual = { produtos: [], total: 0 };
+            
+            // Adicionar primeira linha de produto
+            adicionarProdutoVenda();
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeVendaModal() {
+            document.getElementById('venda-modal').classList.add('hidden');
+        }
+
+        function adicionarProdutoVenda() {
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            const produtosOptions = produtos
+                .filter(p => p.quantidade > 0)
+                .map(produto => 
+                    `<option value="${produto.id}" data-preco="${produto.precoVenda}" data-estoque="${produto.quantidade}">
+                        ${produto.nome} (Est: ${produto.quantidade}) - R$ ${parseFloat(produto.precoVenda).toFixed(2)}
+                    </option>`
+                ).join('');
+
+            const index = vendaAtual.produtos.length;
+            const produtoDiv = document.createElement('div');
+            produtoDiv.className = 'flex gap-3 items-end border-b pb-3';
+            produtoDiv.innerHTML = `
+                <div class="flex-1">
+                    <label class="block text-sm font-medium mb-1">Produto:</label>
+                    <select onchange="updateProdutoVenda(${index})" class="produto-select w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <option value="">Selecione o produto</option>
+                        ${produtosOptions}
+                    </select>
+                </div>
+                <div class="w-24">
+                    <label class="block text-sm font-medium mb-1">Qtd:</label>
+                    <input type="number" min="1" onchange="updateProdutoVenda(${index})" class="quantidade-input w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="w-32">
+                    <label class="block text-sm font-medium mb-1">Preço Unit:</label>
+                    <input type="number" step="0.01" min="0" onchange="updateProdutoVenda(${index})" class="preco-input w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="w-32">
+                    <label class="block text-sm font-medium mb-1">Subtotal:</label>
+                    <input type="text" class="subtotal-display w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md" readonly>
+                </div>
+                <button type="button" onclick="removerProdutoVenda(${index})" class="text-red-600 hover:text-red-800 p-2" title="Remover">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+
+            document.getElementById('produtos-venda').appendChild(produtoDiv);
+            
+            // Adicionar produto ao array
+            vendaAtual.produtos.push({
+                produtoId: null,
+                quantidade: 0,
+                precoUnitario: 0,
+                subtotal: 0
+            });
+        }
+
+        function updateProdutoVenda(index) {
+            const produtoDiv = document.getElementById('produtos-venda').children[index];
+            const selectProduto = produtoDiv.querySelector('.produto-select');
+            const inputQuantidade = produtoDiv.querySelector('.quantidade-input');
+            const inputPreco = produtoDiv.querySelector('.preco-input');
+            const displaySubtotal = produtoDiv.querySelector('.subtotal-display');
+
+            const produtoId = parseInt(selectProduto.value);
+            const quantidade = parseInt(inputQuantidade.value) || 0;
+            const precoUnitario = parseFloat(inputPreco.value) || 0;
+
+            // Atualizar preço quando produto é selecionado
+            if (produtoId && !inputPreco.value) {
+                const selectedOption = selectProduto.selectedOptions[0];
+                const precoOriginal = parseFloat(selectedOption.dataset.preco);
+                inputPreco.value = precoOriginal.toFixed(2);
+            }
+
+            // Validar estoque
+            if (produtoId && quantidade > 0) {
+                const selectedOption = selectProduto.selectedOptions[0];
+                const estoque = parseInt(selectedOption.dataset.estoque);
+                
+                if (quantidade > estoque) {
+                    alert(`Estoque insuficiente! Disponível: ${estoque} unidades`);
+                    inputQuantidade.value = estoque;
+                    return;
+                }
+            }
+
+            // Calcular subtotal
+            const subtotal = quantidade * precoUnitario;
+            displaySubtotal.value = `R$ ${subtotal.toFixed(2)}`;
+
+            // Atualizar produto no array
+            vendaAtual.produtos[index] = {
+                produtoId: produtoId || null,
+                quantidade: quantidade,
+                precoUnitario: precoUnitario,
+                subtotal: subtotal
+            };
+
+            // Atualizar total da venda
+            updateTotalVenda();
+        }
+
+        function removerProdutoVenda(index) {
+            if (vendaAtual.produtos.length > 1) {
+                document.getElementById('produtos-venda').children[index].remove();
+                vendaAtual.produtos.splice(index, 1);
+                
+                // Reindexar produtos restantes
+                const produtoDivs = document.getElementById('produtos-venda').children;
+                for (let i = 0; i < produtoDivs.length; i++) {
+                    const div = produtoDivs[i];
+                    div.innerHTML = div.innerHTML.replace(/updateProdutoVenda\(\d+\)/g, `updateProdutoVenda(${i})`);
+                    div.innerHTML = div.innerHTML.replace(/removerProdutoVenda\(\d+\)/g, `removerProdutoVenda(${i})`);
+                }
+                
+                updateTotalVenda();
+            } else {
+                alert('Deve haver pelo menos um produto na venda!');
+            }
+        }
+
+        function updateTotalVenda() {
+            const total = vendaAtual.produtos.reduce((sum, produto) => sum + (produto.subtotal || 0), 0);
+            vendaAtual.total = total;
+            document.getElementById('venda-total').textContent = total.toFixed(2);
+        }
+
+        function saveVenda(event) {
+            event.preventDefault();
+            
+            const clienteId = parseInt(document.getElementById('venda-cliente').value);
+            const data = document.getElementById('venda-data').value;
+
+            // Validações
+            if (!clienteId) {
+                alert('Selecione um cliente!');
+                return;
+            }
+
+            const produtosValidos = vendaAtual.produtos.filter(p => p.produtoId && p.quantidade > 0);
+            if (produtosValidos.length === 0) {
+                alert('Adicione pelo menos um produto à venda!');
+                return;
+            }
+
+            // Verificar estoque novamente antes de finalizar
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            for (let item of produtosValidos) {
+                const produto = produtos.find(p => p.id === item.produtoId);
+                if (!produto || produto.quantidade < item.quantidade) {
+                    alert(`Estoque insuficiente para o produto: ${produto ? produto.nome : 'não encontrado'}`);
+                    return;
+                }
+            }
+
+            // Criar venda
+            const vendas = JSON.parse(localStorage.getItem('vendas') || '[]');
+            const venda = {
+                id: Date.now(),
+                clienteId: clienteId,
+                data: data,
+                produtos: produtosValidos,
+                valorTotal: vendaAtual.total,
+                vendedor: currentUser.nome,
+                timestamp: new Date().toISOString()
+            };
+
+            // Atualizar estoque dos produtos
+            produtosValidos.forEach(item => {
+                const produto = produtos.find(p => p.id === item.produtoId);
+                produto.quantidade -= item.quantidade;
+                
+                // Registrar movimentação de estoque
+                registrarMovimentacaoEstoque(item.produtoId, item.quantidade, 'saida', 'venda', `Venda #${venda.id}`);
+            });
+
+            // Salvar dados
+            vendas.push(venda);
+            localStorage.setItem('vendas', JSON.stringify(vendas));
+            localStorage.setItem('produtos', JSON.stringify(produtos));
+
+            closeVendaModal();
+            loadVendas();
+            updateDashboard();
+            
+            alert(`Venda #${venda.id} realizada com sucesso!`);
+        }
+
+        function viewVenda(id) {
+            const vendas = JSON.parse(localStorage.getItem('vendas') || '[]');
+            const clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            
+            const venda = vendas.find(v => v.id === id);
+            if (!venda) return;
+
+            const cliente = clientes.find(c => c.id === venda.clienteId);
+            const modal = document.getElementById('view-venda-modal');
+            const cupomDiv = document.getElementById('cupom-fiscal');
+
+            // Gerar cupom fiscal
+            cupomDiv.innerHTML = `
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold mb-2">TECHSTORE MANAGER</h2>
+                    <p class="text-sm text-gray-600">Sistema de Gestão de Vendas</p>
+                    <p class="text-sm text-gray-600">Cupom Fiscal Não-Fiscal</p>
+                </div>
+
+                <div class="border-t border-b border-gray-300 py-4 mb-4">
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium">Venda #:</span>
+                        <span>${venda.id}</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium">Data:</span>
+                        <span>${new Date(venda.data).toLocaleDateString('pt-BR')}</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium">Cliente:</span>
+                        <span>${cliente ? cliente.nome : 'N/A'}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-medium">Vendedor:</span>
+                        <span>${venda.vendedor}</span>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="font-bold mb-3">PRODUTOS:</h3>
+                    ${venda.produtos.map(item => {
+                        const produto = produtos.find(p => p.id === item.produtoId);
+                        const nomeProduto = produto ? produto.nome : 'Produto não encontrado';
+                        return `
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <div class="flex-1">
+                                    <div class="font-medium">${nomeProduto}</div>
+                                    <div class="text-sm text-gray-600">
+                                        ${item.quantidade}x R$ ${parseFloat(item.precoUnitario).toFixed(2)}
+                                    </div>
+                                </div>
+                                <div class="font-bold">R$ ${parseFloat(item.subtotal).toFixed(2)}</div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <div class="border-t border-gray-300 pt-4">
+                    <div class="flex justify-between items-center text-xl font-bold">
+                        <span>TOTAL:</span>
+                        <span>R$ ${parseFloat(venda.valorTotal).toFixed(2)}</span>
+                    </div>
+                </div>
+
+                <div class="text-center mt-6 text-sm text-gray-600">
+                    <p>Obrigado pela preferência!</p>
+                    <p class="mt-2">${new Date().toLocaleString('pt-BR')}</p>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeViewVendaModal() {
+            document.getElementById('view-venda-modal').classList.add('hidden');
+        }
+
+        function imprimirCupom() {
+            window.print();
+        }
+
+        function deleteVenda(id) {
+            if (confirm('Tem certeza que deseja excluir esta venda?')) {
+                let vendas = JSON.parse(localStorage.getItem('vendas') || '[]');
+                vendas = vendas.filter(v => v.id !== id);
+                localStorage.setItem('vendas', JSON.stringify(vendas));
+                loadVendas();
+                updateDashboard();
+                alert('Venda excluída com sucesso!');
+            }
+        }
+
+        function filtrarVendas() {
+            const dataInicio = document.getElementById('filter-data-inicio').value;
+            const dataFim = document.getElementById('filter-data-fim').value;
+            const clienteId = document.getElementById('filter-cliente').value;
+
+            const vendas = JSON.parse(localStorage.getItem('vendas') || '[]');
+            const clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+
+            const vendasFiltradas = vendas.filter(venda => {
+                const matchData = (!dataInicio || venda.data >= dataInicio) && 
+                                  (!dataFim || venda.data <= dataFim);
+                const matchCliente = !clienteId || venda.clienteId === parseInt(clienteId);
+                return matchData && matchCliente;
+            });
+
+            const tbody = document.getElementById('vendas-table');
+            tbody.innerHTML = vendasFiltradas.map(venda => {
+                const cliente = clientes.find(c => c.id === venda.clienteId);
+                const nomeCliente = cliente ? cliente.nome : 'Cliente não encontrado';
+                
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-sm">${venda.id}</td>
+                        <td class="px-4 py-3 text-sm">${new Date(venda.data).toLocaleDateString('pt-BR')}</td>
+                        <td class="px-4 py-3 text-sm">${nomeCliente}</td>
+                        <td class="px-4 py-3 text-sm font-bold text-green-600">R$ ${parseFloat(venda.valorTotal).toFixed(2)}</td>
+                        <td class="px-4 py-3 text-sm">
+                            <button onclick="viewVenda(${venda.id})" class="text-blue-600 hover:text-blue-800 mr-2" title="Visualizar">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button onclick="deleteVenda(${venda.id})" class="text-red-600 hover:text-red-800" title="Excluir">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Relatórios
+         */
+        function gerarRelatorioVendas() {
+            const dataInicio = document.getElementById('rel-vendas-inicio').value;
+            const dataFim = document.getElementById('rel-vendas-fim').value;
+
+            if (!dataInicio || !dataFim) {
+                alert('Selecione as datas de início e fim!');
+                return;
+            }
+
+            const vendas = JSON.parse(localStorage.getItem('vendas') || '[]');
+            const clientes = JSON.parse(localStorage.getItem('clientes') || '[]');
+
+            const vendasPeriodo = vendas.filter(v => v.data >= dataInicio && v.data <= dataFim);
+            const totalVendas = vendasPeriodo.reduce((sum, v) => sum + parseFloat(v.valorTotal), 0);
+            const quantidadeVendas = vendasPeriodo.length;
+
+            const resultadoDiv = document.getElementById('resultado-relatorios');
+            resultadoDiv.innerHTML = `
+                <div class="bg-white p-6 rounded-lg shadow-md fade-in">
+                    <h3 class="text-xl font-bold mb-4 text-blue-600">
+                        <i class="fas fa-chart-line mr-2"></i>Relatório de Vendas por Período
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-sm text-blue-600 font-medium">Período</p>
+                            <p class="text-lg font-bold">${new Date(dataInicio).toLocaleDateString('pt-BR')} a ${new Date(dataFim).toLocaleDateString('pt-BR')}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-sm text-green-600 font-medium">Quantidade de Vendas</p>
+                            <p class="text-2xl font-bold text-green-600">${quantidadeVendas}</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="text-sm text-purple-600 font-medium">Valor Total</p>
+                            <p class="text-2xl font-bold text-purple-600">R$ ${totalVendas.toFixed(2)}</p>
+                        </div>
+                    </div>
+
+                    ${vendasPeriodo.length > 0 ? `
+                        <div class="table-scroll">
+                            <table class="w-full border border-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Data</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Venda #</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cliente</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    ${vendasPeriodo.map(venda => {
+                                        const cliente = clientes.find(c => c.id === venda.clienteId);
+                                        return `
+                                            <tr>
+                                                <td class="px-4 py-2 text-sm">${new Date(venda.data).toLocaleDateString('pt-BR')}</td>
+                                                <td class="px-4 py-2 text-sm">#${venda.id}</td>
+                                                <td class="px-4 py-2 text-sm">${cliente ? cliente.nome : 'N/A'}</td>
+                                                <td class="px-4 py-2 text-sm font-bold text-green-600">R$ ${parseFloat(venda.valorTotal).toFixed(2)}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    ` : '<p class="text-center text-gray-600 py-8">Nenhuma venda encontrada no período selecionado.</p>'}
+                </div>
+            `;
+        }
+
+        function gerarRelatorioProdutos() {
+            const dataInicio = document.getElementById('rel-produtos-inicio').value;
+            const dataFim = document.getElementById('rel-produtos-fim').value;
+
+            if (!dataInicio || !dataFim) {
+                alert('Selecione as datas de início e fim!');
+                return;
+            }
+
+            const vendas = JSON.parse(localStorage.getItem('vendas') || '[]');
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+
+            const vendasPeriodo = vendas.filter(v => v.data >= dataInicio && v.data <= dataFim);
+            
+            // Consolidar produtos vendidos
+            const produtosVendidos = {};
+            vendasPeriodo.forEach(venda => {
+                venda.produtos.forEach(item => {
+                    if (!produtosVendidos[item.produtoId]) {
+                        produtosVendidos[item.produtoId] = {
+                            produtoId: item.produtoId,
+                            quantidade: 0,
+                            valorTotal: 0
+                        };
+                    }
+                    produtosVendidos[item.produtoId].quantidade += item.quantidade;
+                    produtosVendidos[item.produtoId].valorTotal += item.subtotal;
+                });
+            });
+
+            // Ordenar por quantidade vendida
+            const ranking = Object.values(produtosVendidos)
+                .sort((a, b) => b.quantidade - a.quantidade)
+                .map(item => {
+                    const produto = produtos.find(p => p.id === item.produtoId);
+                    return {
+                        ...item,
+                        nome: produto ? produto.nome : 'Produto não encontrado',
+                        categoria: produto ? produto.categoria : 'N/A'
+                    };
+                });
+
+            const resultadoDiv = document.getElementById('resultado-relatorios');
+            resultadoDiv.innerHTML = `
+                <div class="bg-white p-6 rounded-lg shadow-md fade-in">
+                    <h3 class="text-xl font-bold mb-4 text-yellow-600">
+                        <i class="fas fa-trophy mr-2"></i>Produtos Mais Vendidos
+                    </h3>
+                    
+                    <div class="mb-4 p-4 bg-yellow-50 rounded-lg">
+                        <p class="text-sm text-yellow-600 font-medium">Período: ${new Date(dataInicio).toLocaleDateString('pt-BR')} a ${new Date(dataFim).toLocaleDateString('pt-BR')}</p>
+                    </div>
+
+                    ${ranking.length > 0 ? `
+                        <div class="table-scroll">
+                            <table class="w-full border border-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Posição</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Produto</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Categoria</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Qtd Vendida</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Valor Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    ${ranking.map((item, index) => `
+                                        <tr class="${index === 0 ? 'bg-yellow-50' : ''}">
+                                            <td class="px-4 py-2 text-sm font-bold">
+                                                ${index + 1}${index === 0 ? ' 🏆' : index === 1 ? ' 🥈' : index === 2 ? ' 🥉' : ''}
+                                            </td>
+                                            <td class="px-4 py-2 text-sm font-medium">${item.nome}</td>
+                                            <td class="px-4 py-2 text-sm">${item.categoria}</td>
+                                            <td class="px-4 py-2 text-sm font-bold text-blue-600">${item.quantidade}</td>
+                                            <td class="px-4 py-2 text-sm font-bold text-green-600">R$ ${item.valorTotal.toFixed(2)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    ` : '<p class="text-center text-gray-600 py-8">Nenhuma venda encontrada no período selecionado.</p>'}
+                </div>
+            `;
+        }
+
+        function gerarRelatorioEstoque() {
+            const categoria = document.getElementById('rel-estoque-categoria').value;
+            
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+            const produtosFiltrados = categoria 
+                ? produtos.filter(p => p.categoria === categoria)
+                : produtos;
+
+            const valorTotalEstoque = produtosFiltrados.reduce((sum, p) => sum + (p.quantidade * p.precoCompra), 0);
+            const valorTotalVenda = produtosFiltrados.reduce((sum, p) => sum + (p.quantidade * p.precoVenda), 0);
+            const produtosEstoqueBaixo = produtosFiltrados.filter(p => p.quantidade <= p.quantidadeMinima);
+
+            const resultadoDiv = document.getElementById('resultado-relatorios');
+            resultadoDiv.innerHTML = `
+                <div class="bg-white p-6 rounded-lg shadow-md fade-in">
+                    <h3 class="text-xl font-bold mb-4 text-green-600">
+                        <i class="fas fa-warehouse mr-2"></i>Relatório de Estoque${categoria ? ` - ${categoria}` : ''}
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-sm text-blue-600 font-medium">Total de Produtos</p>
+                            <p class="text-2xl font-bold text-blue-600">${produtosFiltrados.length}</p>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <p class="text-sm text-red-600 font-medium">Estoque Baixo</p>
+                            <p class="text-2xl font-bold text-red-600">${produtosEstoqueBaixo.length}</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="text-sm text-purple-600 font-medium">Valor Compra</p>
+                            <p class="text-xl font-bold text-purple-600">R$ ${valorTotalEstoque.toFixed(2)}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-sm text-green-600 font-medium">Valor Venda</p>
+                            <p class="text-xl font-bold text-green-600">R$ ${valorTotalVenda.toFixed(2)}</p>
+                        </div>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table class="w-full border border-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Produto</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Categoria</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Estoque</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Mínimo</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Valor Estoque</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                ${produtosFiltrados.map(produto => {
+                                    const status = produto.quantidade <= produto.quantidadeMinima ? 'Baixo' : 'Normal';
+                                    const statusClass = produto.quantidade <= produto.quantidadeMinima ? 'text-red-600 font-bold' : 'text-green-600';
+                                    const valorEstoque = produto.quantidade * produto.precoCompra;
+                                    
+                                    return `
+                                        <tr class="${produto.quantidade <= produto.quantidadeMinima ? 'bg-red-50' : ''}">
+                                            <td class="px-4 py-2 text-sm font-medium">${produto.nome}</td>
+                                            <td class="px-4 py-2 text-sm">${produto.categoria}</td>
+                                            <td class="px-4 py-2 text-sm font-bold">${produto.quantidade}</td>
+                                            <td class="px-4 py-2 text-sm">${produto.quantidadeMinima}</td>
+                                            <td class="px-4 py-2 text-sm ${statusClass}">${status}</td>
+                                            <td class="px-4 py-2 text-sm">R$ ${valorEstoque.toFixed(2)}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function gerarRelatorioLucro() {
+            const dataInicio = document.getElementById('rel-lucro-inicio').value;
+            const dataFim = document.getElementById('rel-lucro-fim').value;
+
+            if (!dataInicio || !dataFim) {
+                alert('Selecione as datas de início e fim!');
+                return;
+            }
+
+            const vendas = JSON.parse(localStorage.getItem('vendas') || '[]');
+            const produtos = JSON.parse(localStorage.getItem('produtos') || '[]');
+
+            const vendasPeriodo = vendas.filter(v => v.data >= dataInicio && v.data <= dataFim);
+            
+            let faturamentoBruto = 0;
+            let custoTotalVendas = 0;
+
+            vendasPeriodo.forEach(venda => {
+                venda.produtos.forEach(item => {
+                    const produto = produtos.find(p => p.id === item.produtoId);
+                    if (produto) {
+                        faturamentoBruto += item.subtotal;
+                        custoTotalVendas += (produto.precoCompra * item.quantidade);
+                    }
+                });
+            });
+
+            const lucroBruto = faturamentoBruto - custoTotalVendas;
+            const margemLucro = faturamentoBruto > 0 ? (lucroBruto / faturamentoBruto) * 100 : 0;
+
+            const resultadoDiv = document.getElementById('resultado-relatorios');
+            resultadoDiv.innerHTML = `
+                <div class="bg-white p-6 rounded-lg shadow-md fade-in">
+                    <h3 class="text-xl font-bold mb-4 text-purple-600">
+                        <i class="fas fa-dollar-sign mr-2"></i>Relatório de Lucro Bruto
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-sm text-blue-600 font-medium">Período</p>
+                            <p class="text-lg font-bold">${new Date(dataInicio).toLocaleDateString('pt-BR')} a ${new Date(dataFim).toLocaleDateString('pt-BR')}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-sm text-green-600 font-medium">Faturamento Bruto</p>
+                            <p class="text-xl font-bold text-green-600">R$ ${faturamentoBruto.toFixed(2)}</p>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <p class="text-sm text-red-600 font-medium">Custo das Vendas</p>
+                            <p class="text-xl font-bold text-red-600">R$ ${custoTotalVendas.toFixed(2)}</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="text-sm text-purple-600 font-medium">Lucro Bruto</p>
+                            <p class="text-2xl font-bold ${lucroBruto >= 0 ? 'text-purple-600' : 'text-red-600'}">R$ ${lucroBruto.toFixed(2)}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg font-medium">Margem de Lucro:</span>
+                            <span class="text-2xl font-bold ${margemLucro >= 0 ? 'text-green-600' : 'text-red-600'}">${margemLucro.toFixed(1)}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3 mt-2">
+                            <div class="bg-purple-600 h-3 rounded-full transition-all duration-500" style="width: ${Math.max(0, Math.min(100, margemLucro))}%"></div>
+                        </div>
+                    </div>
+
+                    ${vendasPeriodo.length > 0 ? `
+                        <h4 class="text-lg font-bold mb-3">Detalhamento por Venda:</h4>
+                        <div class="table-scroll">
+                            <table class="w-full border border-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Data</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Venda #</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Faturamento</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Custo</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Lucro</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Margem</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    ${vendasPeriodo.map(venda => {
+                                        let custoVenda = 0;
+                                        venda.produtos.forEach(item => {
+                                            const produto = produtos.find(p => p.id === item.produtoId);
+                                            if (produto) {
+                                                custoVenda += (produto.precoCompra * item.quantidade);
+                                            }
+                                        });
+                                        const lucroVenda = venda.valorTotal - custoVenda;
+                                        const margemVenda = venda.valorTotal > 0 ? (lucroVenda / venda.valorTotal) * 100 : 0;
+                                        
+                                        return `
+                                            <tr>
+                                                <td class="px-4 py-2 text-sm">${new Date(venda.data).toLocaleDateString('pt-BR')}</td>
+                                                <td class="px-4 py-2 text-sm">#${venda.id}</td>
+                                                <td class="px-4 py-2 text-sm font-bold text-green-600">R$ ${parseFloat(venda.valorTotal).toFixed(2)}</td>
+                                                <td class="px-4 py-2 text-sm text-red-600">R$ ${custoVenda.toFixed(2)}</td>
+                                                <td class="px-4 py-2 text-sm font-bold ${lucroVenda >= 0 ? 'text-purple-600' : 'text-red-600'}">R$ ${lucroVenda.toFixed(2)}</td>
+                                                <td class="px-4 py-2 text-sm font-bold ${margemVenda >= 0 ? 'text-purple-600' : 'text-red-600'}">${margemVenda.toFixed(1)}%</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    ` : '<p class="text-center text-gray-600 py-8">Nenhuma venda encontrada no período selecionado.</p>'}
+                </div>
+            `;
+        }
+
+        /**
+         * Gestão de Usuários (apenas admin)
+         */
+        function loadUsuarios() {
+            if (currentUser.nivel !== 'admin') return;
+
+            const usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]');
+            const tbody = document.getElementById('usuarios-table');
+            
+            tbody.innerHTML = usuarios.map(usuario => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm">${usuario.id}</td>
+                    <td class="px-4 py-3 text-sm">${usuario.usuario}</td>
+                    <td class="px-4 py-3 text-sm font-medium">${usuario.nome}</td>
+                    <td class="px-4 py-3 text-sm">
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full 
+                                     ${usuario.nivel === 'admin' ? 'bg-red-100 text-red-800' : 
+                                       usuario.nivel === 'gerente' ? 'bg-blue-100 text-blue-800' : 
+                                       'bg-green-100 text-green-800'}">
+                            ${usuario.nivel.charAt(0).toUpperCase() + usuario.nivel.slice(1)}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm">
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full 
+                                     ${usuario.status === 'ativo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${usuario.status.charAt(0).toUpperCase() + usuario.status.slice(1)}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-sm">
+                        <button onclick="editUser(${usuario.id})" class="text-blue-600 hover:text-blue-800 mr-2" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        ${usuario.id !== currentUser.id ? `
+                            <button onclick="deleteUser(${usuario.id})" class="text-red-600 hover:text-red-800" title="Excluir">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showUserModal(userId = null) {
+            if (currentUser.nivel !== 'admin') return;
+
+            const modal = document.getElementById('user-modal');
+            const title = document.getElementById('user-modal-title');
+            
+            // Limpar formulário
+            document.getElementById('user-edit-id').value = '';
+            document.getElementById('user-nome').value = '';
+            document.getElementById('user-usuario').value = '';
+            document.getElementById('user-senha').value = '';
+            document.getElementById('user-nivel').value = '';
+            document.getElementById('user-status').value = 'ativo';
+
+            if (userId) {
+                title.textContent = 'Editar Usuário';
+                const usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]');
+                const usuario = usuarios.find(u => u.id === userId);
+                
+                if (usuario) {
+                    document.getElementById('user-edit-id').value = usuario.id;
+                    document.getElementById('user-nome').value = usuario.nome;
+                    document.getElementById('user-usuario').value = usuario.usuario;
+                    document.getElementById('user-senha').value = usuario.senha;
+                    document.getElementById('user-nivel').value = usuario.nivel;
+                    document.getElementById('user-status').value = usuario.status;
+                }
+            } else {
+                title.textContent = 'Novo Usuário';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeUserModal() {
+            document.getElementById('user-modal').classList.add('hidden');
+        }
+
+        function saveUser(event) {
+            event.preventDefault();
+            
+            if (currentUser.nivel !== 'admin') return;
+
+            const usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]');
+            const id = document.getElementById('user-edit-id').value;
+            
+            const usuario = {
+                id: id ? parseInt(id) : Date.now(),
+                nome: document.getElementById('user-nome').value,
+                usuario: document.getElementById('user-usuario').value,
+                senha: document.getElementById('user-senha').value,
+                nivel: document.getElementById('user-nivel').value,
+                status: document.getElementById('user-status').value
+            };
+
+            // Verificar se o nome de usuário já existe
+            const usuarioExistente = usuarios.find(u => u.usuario === usuario.usuario && u.id !== usuario.id);
+            if (usuarioExistente) {
+                alert('Este nome de usuário já está em uso!');
+                return;
+            }
+
+            if (id) {
+                // Editar usuário existente
+                const index = usuarios.findIndex(u => u.id === parseInt(id));
+                if (index !== -1) {
+                    usuarios[index] = usuario;
+                }
+            } else {
+                // Novo usuário
+                usuarios.push(usuario);
+            }
+
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+            closeUserModal();
+            loadUsuarios();
+            
+            alert(id ? 'Usuário editado com sucesso!' : 'Usuário cadastrado com sucesso!');
+        }
+
+        function editUser(id) {
+            if (currentUser.nivel !== 'admin') return;
+            showUserModal(id);
+        }
+
+        function deleteUser(id) {
+            if (currentUser.nivel !== 'admin') return;
+            
+            if (id === currentUser.id) {
+                alert('Você não pode excluir seu próprio usuário!');
+                return;
+            }
+
+            if (confirm('Tem certeza que deseja excluir este usuário?')) {
+                let usuarios = JSON.parse(localStorage.getItem('usuarios') || '[]');
+                usuarios = usuarios.filter(u => u.id !== id);
+                localStorage.setItem('usuarios', JSON.stringify(usuarios));
+                loadUsuarios();
+                alert('Usuário excluído com sucesso!');
+            }
+        }
+
+        // Inicializar sistema quando a página carregar
+        document.addEventListener('DOMContentLoaded', init);
+
+        /**
+         * Funções utilitárias
+         */
+        
+        // Fechar modais ao clicar fora deles
+        window.addEventListener('click', function(event) {
+            const modais = ['product-modal', 'client-modal', 'venda-modal', 'user-modal', 'view-venda-modal'];
+            modais.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+        // Fechar modais com tecla ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modais = ['product-modal', 'client-modal', 'venda-modal', 'user-modal', 'view-venda-modal'];
+                modais.forEach(modalId => {
+                    const modal = document.getElementById(modalId);
+                    if (!modal.classList.contains('hidden')) {
+                        modal.classList.add('hidden');
+                    }
+                });
+            }
+        });
+
+    </script>
+
+</body></html>
